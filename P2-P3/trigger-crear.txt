@@ -1,0 +1,102 @@
+CREATE OR REPLACE FUNCTION copia_inventario()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN 
+	INSERT INTO inventario_copia (id_articulo, nombre, cantidad) VALUES (NEW.id_articulo, NEW.nombre, NEW.cantidad);
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER inventario_trigger
+AFTER INSERT ON inventario
+FOR EACH ROW
+EXECUTE FUNCTION copia_inventario();
+
+INSERT INTO inventario VALUES (1, 'Computadora', 3);
+SELECT * FROM inventario;
+SELECT * FROM inventario_copia;
+
+
+CREATE TABLE copyterritories(
+	territoryid CHARACTER VARYING (20),
+	territorydescription BPCHAR,
+	regionid SMALLINT
+);
+
+CREATE OR REPLACE FUNCTION copy_territories()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	INSERT INTO copyterritories (territoryid, territorydescription, regionid)
+	VALUES (NEW.territoryid, NEW.territorydescription, NEW.regionid);
+	RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER territories_trigger
+AFTER INSERT ON territories
+FOR EACH ROW
+EXECUTE FUNCTION copy_territories();
+
+INSERT INTO territories VALUES ('03333', 'MiCasa', 4);
+SELECT * FROM territories;
+SELECT * FROM copyterritories;
+
+
+CREATE TABLE copy_order_details(
+	orderid SMALLINT,
+	productid SMALLINT,
+	unitprice REAL,
+	quantity SMALLINT,
+	discount REAL
+);
+
+CREATE OR REPLACE FUNCTION copying_order_details()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	INSERT INTO copy_order_details(orderid, productid, unitprice, quantity, discount)
+	VALUES (NEW.orderid, NEW.productid, NEW.unitprice, NEW.quantity, NEW.discount);
+	RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER order_details_trigger
+AFTER INSERT ON order_details
+FOR EACH ROW
+EXECUTE FUNCTION copying_order_details();
+
+INSERT INTO order_details VALUES (10249, 41, 7.7, 20, 0.0);
+SELECT * FROM order_details;
+SELECT * FROM copy_order_details;
+
+
+CREATE TABLE copycategories(
+	categoryid SMALLINT,
+	categoryname CHARACTER VARYING(15),
+	description TEXT,
+	picture BYTEA
+);
+
+CREATE OR REPLACE FUNCTION copy_categories()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	INSERT INTO copycategories(categoryid, categoryname, description, picture)
+	VALUES (NEW.categoryid, NEW.categoryname, NEW.description, NEW.picture);
+	RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER categories_trigger
+AFTER INSERT ON categories
+FOR EACH ROW
+EXECUTE FUNCTION copy_categories();
+
+INSERT INTO categories VALUES (9, 'Soda', 'All loquids with carbon dioxide on it', NULL);
+SELECT * FROM categories;
+SELECT * FROM copycategories;

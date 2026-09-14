@@ -1,0 +1,32 @@
+CREATE TABLE inventario(
+	id_articulo INT,
+	nombre TEXT,
+	cantidad INT
+);
+
+CREATE TABLE inventario_copia(
+	id_articulo INT,
+	nombre TEXT,
+	cantidad INT,
+	fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE OR REPLACE FUNCTION copia_inventario()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN 
+	INSERT INTO inventario_copia (id_articulo, nombre, cantidad) VALUES (NEW.id_articulo, NEW.nombre, NEW.cantidad);
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER inventario_trigger
+AFTER INSERT ON inventario
+FOR EACH ROW
+EXECUTE FUNCTION copia_inventario();
+
+INSERT INTO inventario VALUES (1, 'Computadora', 3);
+SELECT * FROM inventario;
+SELECT * FROM inventario_copia;
+

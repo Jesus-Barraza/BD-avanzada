@@ -1,0 +1,25 @@
+CREATE OR REPLACE PROCEDURE demo_changes(
+	v_customertypeid BPCHAR,
+	v_customerdesc TEXT
+)
+LANGUAGE sql
+AS $$
+	UPDATE customerdemographics SET customerdesc = v_customerdesc WHERE customertypeid = v_customertypeid;
+$$;
+
+CALL PROCEDURE demo_changes(1::BPCHAR, "Esto es algo de prueba por lo que veo"::TEXT);
+
+CREATE OR REPLACE FUNCTION view_empte()
+RETURNS TABLE(
+    productname text,
+    unitprice numeric
+)
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT productname, unitprice
+    FROM products;
+END;
+$$ LANGUAGE plpgsql;
+
+CALL view_empte()
