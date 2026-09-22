@@ -22,4 +22,4 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CALL view_empte()
+SELECT * FROM view_empte()
